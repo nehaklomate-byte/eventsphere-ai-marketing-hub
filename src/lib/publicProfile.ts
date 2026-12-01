@@ -203,15 +203,34 @@ export const FEATURE_LABEL: Record<FeatureType, string> = {
  * entity, most recent first — each with a receipt the owner can
  * download. Without this, the "View receipt" link only ever appeared
  * for a few seconds right after paying and then vanished for good. */
+export type PlaySubscription = { state: string; expiry_time: string | null; auto_renewing: boolean; base_plan_id: string | null; product_id: string };
+
+/** The Google Play subscription (bought in the Android app) that is running or on hold for this profile, if any. */
+export async function fetchPlaySubscription(role: ProfileRole, entityId: string): Promise<PlaySubscription | null> {
+  const { data } = await supabase
+    .from("play_subscriptions" as never)
+    .select("state, expiry_time, auto_renewing, base_plan_id, product_id")
+    .eq("role" as never, role as never)
+    .eq("entity_id" as never, entityId as never)
+    .in("state" as never, ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_CANCELED", "SUBSCRIPTION_STATE_ON_HOLD"] as never)
+    .order("updated_at" as never, { ascending: false })
+    .limit(1);
+  const row = ((data as unknown as PlaySubscription[]) ?? [])[0];
+  if (!row) return null;
+  // A cancelled subscription only counts until its paid period ends.
+  if (row.state === "SUBSCRIPTION_STATE_CANCELED" && (!row.expiry_time || new Date(row.expiry_time).getTime() < Date.now())) return null;
+  return row;
+}
+
 export async function fetchProfilePaymentHistory(role: ProfileRole, entityId: string): Promise<{ id: string; label: string; amount: number; created_at: string }[]> {
   const { data, error } = await supabase
     .from("public_profile_payments" as never)
-    .select("id, feature_type, amount, created_at")
+    .select("id, feature_type, amount, created_at, payment_source")
     .eq("role" as never, role as never)
     .eq("entity_id" as never, entityId as never)
     .eq("status" as never, "paid" as never)
     .order("created_at" as never, { ascending: false });
   if (error) throw error;
-  return ((data as unknown as { id: string; feature_type: FeatureType; amount: number; created_at: string }[]) ?? [])
-    .map((r) => ({ id: r.id, label: FEATURE_LABEL[r.feature_type] ?? "Public profile payment", amount: Number(r.amount), created_at: r.created_at }));
+  return ((data as unknown as { id: string; feature_type: FeatureType; amount: number; created_at: string; payment_source?: string }[]) ?? [])
+    .map((r) => ({ id: r.id, label: (FEATURE_LABEL[r.feature_type] ?? "Public profile payment") + (r.payment_source === "google_play" ? " (Google Play)" : ""), amount: Number(r.amount), created_at: r.created_at }));
 }

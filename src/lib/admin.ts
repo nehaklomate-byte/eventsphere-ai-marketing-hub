@@ -864,9 +864,11 @@ export type ProfileRevenueRow = {
   entity_name: string;
   feature_type: "profile_activation" | "subscription_first" | "subscription_monthly" | "subscription_6month" | "subscription_annual";
   amount: number;
-  status: "created" | "paid" | "failed";
+  status: "created" | "paid" | "failed" | "refunded";
   razorpay_payment_id: string | null;
   created_at: string;
+  payment_source?: "razorpay" | "google_play";
+  play_order_id?: string | null;
 };
 
 const ENTITY_TABLE_FOR_ROLE: Record<"venue" | "vendor" | "worker", { table: string; nameCol: string }> = {
@@ -878,11 +880,11 @@ const ENTITY_TABLE_FOR_ROLE: Record<"venue" | "vendor" | "worker", { table: stri
 export async function fetchProfileRevenue(): Promise<ProfileRevenueRow[]> {
   const { data, error } = await supabase
     .from("public_profile_payments" as never)
-    .select("id,role,entity_id,feature_type,amount,status,razorpay_payment_id,created_at" as never)
+    .select("id,role,entity_id,feature_type,amount,status,razorpay_payment_id,created_at,payment_source,play_order_id" as never)
     .order("created_at" as never, { ascending: false })
     .limit(500);
   if (error) throw error;
-  type Raw = { id: string; role: "venue" | "vendor" | "worker"; entity_id: string; feature_type: ProfileRevenueRow["feature_type"]; amount: number; status: ProfileRevenueRow["status"]; razorpay_payment_id: string | null; created_at: string };
+  type Raw = { id: string; role: "venue" | "vendor" | "worker"; entity_id: string; feature_type: ProfileRevenueRow["feature_type"]; amount: number; status: ProfileRevenueRow["status"]; razorpay_payment_id: string | null; created_at: string; payment_source?: "razorpay" | "google_play"; play_order_id?: string | null };
   const rows = (data as unknown as Raw[]) ?? [];
 
   const byRole = new Map<"venue" | "vendor" | "worker", Set<string>>();
