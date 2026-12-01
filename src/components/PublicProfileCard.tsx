@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Link2, Copy, Share2, QrCode, ExternalLink, Loader2, Sparkles, Crown, Receipt, CheckCircle2, EyeOff, Gift } from "lucide-react";
 import {
   activatePublicProfile, purchaseSubscription, fetchPricing, priceForActivation, priceForSubscription, hasPaidSubscription,
+  fetchPlaySubscription, type PlaySubscription,
   type ProfileRole, type ProfileVariant, type SubscriptionPlan,
 } from "@/lib/publicProfile";
 import { useSession } from "@/lib/session";
@@ -32,6 +33,7 @@ export function PublicProfileCard({
   const [planPrices, setPlanPrices] = useState<Record<SubscriptionPlan, number> | null>(null);
   const [everSubscribed, setEverSubscribed] = useState<boolean | null>(null);
   const [lastReceiptId, setLastReceiptId] = useState<string | null>(null);
+  const [playSub, setPlaySub] = useState<PlaySubscription | null>(null);
   const isFreeWorker = role === "worker" && price === 0;
   const url = slug ? `${typeof window !== "undefined" ? window.location.origin : ""}/p/${slug}` : "";
   const roleWord = role === "venue" ? "venue" : role === "vendor" ? "business" : "profile";
@@ -51,6 +53,7 @@ export function PublicProfileCard({
     if (!entityId) return;
     let cancelled = false;
     hasPaidSubscription(role, entityId).then((v) => { if (!cancelled) setEverSubscribed(v); }).catch(() => { if (!cancelled) setEverSubscribed(false); });
+    fetchPlaySubscription(role, entityId).then((p) => { if (!cancelled) setPlaySub(p); }).catch(() => {});
     return () => { cancelled = true; };
   }, [role, entityId]);
 
@@ -132,7 +135,25 @@ export function PublicProfileCard({
     </button>
   );
 
-  const subscriptionCard = subActive ? (
+  const playLabel: Record<string, string> = { monthly: "Monthly", "six-month": "6 Months", annual: "Annual" };
+  const subscriptionCard = playSub ? (
+    // Bought in the Android app through Google Play — it renews and is cancelled there, so no website purchase here.
+    <div className={`rounded-2xl border p-6 ${playSub.state === "SUBSCRIPTION_STATE_ON_HOLD" || playSub.state === "SUBSCRIPTION_STATE_IN_GRACE_PERIOD" ? "border-amber-500/30 bg-amber-500/5" : "border-emerald-500/30 bg-emerald-500/5"}`}>
+      <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400"><Crown className="h-4 w-4" /> Managed through Google Play</div>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {playSub.state === "SUBSCRIPTION_STATE_ON_HOLD"
+          ? "Your subscription is on hold because the renewal payment failed. Update the payment method in the Google Play Store on your phone to restore it."
+          : playSub.state === "SUBSCRIPTION_STATE_IN_GRACE_PERIOD"
+            ? "Google Play couldn't take the renewal payment. Update the payment method in the Google Play Store on your phone to keep your subscription."
+            : `Your profile is visible on the marketplace until ${subscriptionExpiresAt ? new Date(subscriptionExpiresAt).toLocaleDateString("en-IN") : playSub.expiry_time ? new Date(playSub.expiry_time).toLocaleDateString("en-IN") : "—"}.`}
+      </p>
+      <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+        {playSub.base_plan_id && <li>Plan: {playLabel[playSub.base_plan_id] ?? playSub.base_plan_id}</li>}
+        <li>Auto-renew: {playSub.auto_renewing ? "On" : "Off"}</li>
+        <li>To change or cancel it, open the Google Play Store → Payments &amp; subscriptions → Subscriptions.</li>
+      </ul>
+    </div>
+  ) : subActive ? (
     <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
       <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400"><Crown className="h-4 w-4" /> Subscription active</div>
       <p className="mt-1 text-xs text-muted-foreground">
