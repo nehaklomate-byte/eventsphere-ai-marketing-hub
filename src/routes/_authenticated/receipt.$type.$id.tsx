@@ -23,6 +23,7 @@ type ReceiptData = {
   paidAt: string | null;
   razorpayPaymentId: string | null;
   razorpayOrderId: string | null;
+  playOrderId?: string | null; // profile payments made in the Android app through Google Play
   lineItems: { name: string; amount: number }[] | null; // itemized breakdown of what makes up `amount`, when the booking had selectable add-ons
   advancePaid: number | null; // hall bookings only — the two-stage advance→balance model (migration 20260819150000)
   advanceRazorpayPaymentId: string | null;
@@ -84,7 +85,7 @@ async function fetchReceipt(type: ReceiptType, id: string): Promise<ReceiptData 
 
   if (type === "profile") {
     const { data, error } = await supabase.from("public_profile_payments" as never)
-      .select("id,role,entity_id,feature_type,amount,status,razorpay_payment_id,razorpay_order_id,created_at")
+      .select("id,role,entity_id,feature_type,amount,status,razorpay_payment_id,razorpay_order_id,created_at,payment_source,play_order_id")
       .eq("id" as never, id as never).maybeSingle();
     if (error) throw error;
     if (!data) return null;
@@ -106,7 +107,7 @@ async function fetchReceipt(type: ReceiptType, id: string): Promise<ReceiptData 
 
     const featureLabels: Record<string, string> = {
       profile_activation: "Public Booking Profile — one-time activation",
-      subscription_first: "Marketplace subscription — starter plan (2 months)",
+      subscription_first: d.payment_source === "google_play" ? "Marketplace subscription — starter (first month free)" : "Marketplace subscription — starter plan (2 months)",
       subscription_monthly: "Marketplace subscription — monthly",
       subscription_6month: "Marketplace subscription — 6 months",
       subscription_annual: "Marketplace subscription — annual",
@@ -123,6 +124,7 @@ async function fetchReceipt(type: ReceiptType, id: string): Promise<ReceiptData 
       paidAt: d.created_at as string | null,
       razorpayPaymentId: d.razorpay_payment_id as string | null,
       razorpayOrderId: d.razorpay_order_id as string | null,
+      playOrderId: d.payment_source === "google_play" ? ((d.play_order_id as string | null) ?? "—") : null,
       lineItems: null,
       advancePaid: null, advanceRazorpayPaymentId: null, balanceRazorpayPaymentId: null, payoutStage: null, payoutReference: null, recipientUpiId: null,
       customerUserId: null,
@@ -279,6 +281,14 @@ function ReceiptPage() {
 
               <dt className="text-muted-foreground">Payout reference</dt>
               <dd className="text-right font-mono text-xs">{data.payoutReference ?? "—"}</dd>
+            </>
+          ) : data.playOrderId ? (
+            <>
+              <dt className="text-muted-foreground">Paid via</dt>
+              <dd className="text-right font-medium">Google Play</dd>
+
+              <dt className="text-muted-foreground">Google Play order ID</dt>
+              <dd className="text-right font-mono text-xs">{data.playOrderId}</dd>
             </>
           ) : (
             <>
