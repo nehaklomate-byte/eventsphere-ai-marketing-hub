@@ -152,7 +152,7 @@ function PricingSection() {
       <h2 className="flex items-center gap-2 font-display text-lg font-semibold"><IndianRupee className="h-5 w-5 text-brand-violet" /> Subscription &amp; activation prices</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Profiles are shown on the marketplace only while their subscription is active. The first subscription is the
-        monthly price and gives 2 months (1 month free + 1 paid); after that any plan can be chosen. New prices apply to new payments only.
+        monthly price and gives 2 months (1 month free + 1 paid); after that any plan can be chosen. New prices apply to new payments only. These are the website prices — prices in the Android app come from Google Play and are set in the Google Play Console.
       </p>
       {isLoading ? (
         <div className="mt-4 grid place-items-center py-8"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>

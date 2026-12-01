@@ -9,6 +9,7 @@ import {
   fetchQueue, approve, reject, suspend, blacklist, restore, fetchFullRecord, downloadCsv,
   ROLE_LABEL, type QueueRow, type VerificationRole, type VerificationStatus,
 } from "@/lib/admin";
+import { fetchPlaySubscription } from "@/lib/publicProfile";
 
 export const Route = createFileRoute("/_authenticated/admin/verification")({
   head: () => ({ meta: [{ title: "Verification Center — EventOrbit Nova" }, { name: "robots", content: "noindex" }] }),
@@ -199,6 +200,13 @@ function DetailsModal({ row, onClose }: { row: QueueRow; onClose: () => void }) 
     queryKey: ["admin-full-record", row.role, row.id],
     queryFn: () => fetchFullRecord(row.role, row.id),
   });
+  const play = useQuery({
+    queryKey: ["admin-play-subscription", row.role, row.id],
+    queryFn: () => fetchPlaySubscription(row.role as "venue" | "vendor" | "worker", row.id),
+  });
+  const rec = (data ?? null) as Record<string, unknown> | null;
+  const subExpiry = rec?.subscription_expires_at as string | null | undefined;
+  const subLive = !!rec?.subscription_active && !!subExpiry && new Date(subExpiry).getTime() > Date.now();
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
@@ -213,6 +221,19 @@ function DetailsModal({ row, onClose }: { row: QueueRow; onClose: () => void }) 
         ) : error ? (
           <p className="text-sm text-rose-500">Couldn't load full details: {error instanceof Error ? error.message : "unknown error"}</p>
         ) : data ? (
+          <>
+          {rec && ("subscription_active" in rec || "subscription_expires_at" in rec) && (
+            <div className="mb-4 rounded-xl border border-border bg-muted/30 p-4 text-sm">
+              <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Subscription</div>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                <span className="text-muted-foreground">Status</span><span>{subLive ? "Active — visible on the marketplace" : "Not active"}</span>
+                <span className="text-muted-foreground">Expiry</span><span>{subExpiry ? new Date(subExpiry).toLocaleDateString("en-IN") : "—"}</span>
+                <span className="text-muted-foreground">Source</span><span>{play.data ? "Google Play" : subExpiry ? "Website" : "—"}</span>
+                {play.data && (<><span className="text-muted-foreground">Auto-renew</span><span>{play.data.auto_renewing ? "On" : "Off"}</span></>)}
+                <span className="text-muted-foreground">Public profile link</span><span>{rec.public_profile_active ? "Active" : "Not active"}</span>
+              </div>
+            </div>
+          )}
           <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
             {Object.entries(data)
               .filter(([key]) => !["id", "owner_id", "documents"].includes(key))
@@ -223,6 +244,7 @@ function DetailsModal({ row, onClose }: { row: QueueRow; onClose: () => void }) 
                 </div>
               ))}
           </dl>
+          </>
         ) : null}
       </div>
     </div>

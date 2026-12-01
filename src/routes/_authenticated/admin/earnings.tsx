@@ -23,11 +23,14 @@ const SOURCE_STYLE: Record<string, string> = {
 };
 
 const FEATURE_LABEL: Record<string, string> = {
-  profile_activation: "Profile link activation", subscription_first: "Subscription — starter (2 months)",
+  profile_activation: "Profile link activation", subscription_first: "Subscription — starter",
   subscription_monthly: "Subscription — monthly", subscription_6month: "Subscription — 6 months", subscription_annual: "Subscription — annual",
 };
 
 function money(n: number) { return `₹${Number(n || 0).toLocaleString("en-IN")}`; }
+
+// Google Play's service fee (15% tier) — only used to show an approximate net amount for Play payments.
+const PLAY_FEE = 0.15;
 
 function EarningsPage() {
   const { user } = useSession();
@@ -65,7 +68,7 @@ function EarningsPage() {
         <h1 className="flex items-center gap-2 text-2xl md:text-3xl font-bold tracking-tight">
           <IndianRupee className="h-7 w-7 text-brand-violet" /> Earnings
         </h1>
-        <p className="mt-1 text-muted-foreground">Every payment that's actually cleared through Razorpay — booking commission, profile-link activations, Pro-plan subscriptions — and what the platform still owes out to workers, vendors and venue owners.</p>
+        <p className="mt-1 text-muted-foreground">Every payment that's actually cleared — booking commission (Razorpay), profile-link activations and subscriptions (website or Google Play) — and what the platform still owes out to workers, vendors and venue owners.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -96,7 +99,7 @@ function EarningsPage() {
         {(["incoming", "profile", "payouts", "inflight"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)}
             className={`rounded-full px-4 py-1.5 font-semibold transition ${tab === t ? "bg-brand-violet text-white" : "text-muted-foreground hover:bg-accent"}`}>
-            {t === "incoming" ? "Booking payments" : t === "profile" ? "Profile & Pro-plan" : t === "payouts" ? "Payouts owed" : "In progress"}
+            {t === "incoming" ? "Booking payments" : t === "profile" ? "Profile & subscriptions" : t === "payouts" ? "Payouts owed" : "In progress"}
           </button>
         ))}
       </div>
@@ -168,13 +171,30 @@ function IncomingTable({ rows, isLoading }: { rows: IncomingPayment[]; isLoading
   );
 }
 
-function ProfileRevenueTable({ rows, isLoading }: { rows: ProfileRevenueRow[]; isLoading: boolean }) {
+function ProfileRevenueTable({ rows: allRows, isLoading }: { rows: ProfileRevenueRow[]; isLoading: boolean }) {
+  const [source, setSource] = useState<"all" | "website" | "google_play">("all");
   if (isLoading) return <LoadingBlock />;
-  if (rows.length === 0) return <EmptyBlock text="No profile-link or subscription payments yet." />;
+  if (allRows.length === 0) return <EmptyBlock text="No profile-link or subscription payments yet." />;
+  const rows = allRows.filter((r) => source === "all" || (source === "google_play" ? r.payment_source === "google_play" : r.payment_source !== "google_play"));
+  const playPaid = allRows.filter((r) => r.payment_source === "google_play" && r.status === "paid");
+  const playGross = playPaid.reduce((s, r) => s + Number(r.amount || 0), 0);
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-      <div className="flex justify-end p-3">
-        <button onClick={() => downloadCsv("profile-revenue.csv", rows as never)} className="text-xs font-semibold text-brand-violet hover:underline">Download CSV</button>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+        <div className="flex flex-wrap gap-1.5">
+          {(["all", "website", "google_play"] as const).map((s) => (
+            <button key={s} onClick={() => setSource(s)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${source === s ? "bg-brand-violet text-white" : "border border-input hover:bg-accent"}`}>
+              {s === "all" ? "All sources" : s === "website" ? "Website" : "Google Play"}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-4">
+          {playPaid.length > 0 && (
+            <span className="text-xs text-muted-foreground">Google Play: {money(playGross)} gross · ≈ {money(Math.round(playGross * (1 - PLAY_FEE)))} after Google's fee</span>
+          )}
+          <button onClick={() => downloadCsv("profile-revenue.csv", rows as never)} className="text-xs font-semibold text-brand-violet hover:underline">Download CSV</button>
+        </div>
       </div>
       <table className="w-full text-sm">
         <thead>
@@ -182,9 +202,10 @@ function ProfileRevenueTable({ rows, isLoading }: { rows: ProfileRevenueRow[]; i
             <th className="px-5 py-3">Role</th>
             <th className="px-5 py-3">Name</th>
             <th className="px-5 py-3">Feature</th>
+            <th className="px-5 py-3">Source</th>
             <th className="px-5 py-3">Amount</th>
             <th className="px-5 py-3">Status</th>
-            <th className="px-5 py-3">Razorpay ID</th>
+            <th className="px-5 py-3">Payment / order ID</th>
             <th className="px-5 py-3">Date</th>
             <th className="px-5 py-3">Receipt</th>
           </tr>
@@ -195,7 +216,13 @@ function ProfileRevenueTable({ rows, isLoading }: { rows: ProfileRevenueRow[]; i
               <td className="px-5 py-3 capitalize"><span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${SOURCE_STYLE[r.role]}`}>{r.role}</span></td>
               <td className="px-5 py-3 font-medium">{r.entity_name}</td>
               <td className="px-5 py-3 text-muted-foreground">{FEATURE_LABEL[r.feature_type] ?? r.feature_type}</td>
-              <td className="px-5 py-3 font-semibold">{money(r.amount)}</td>
+              <td className="px-5 py-3 text-muted-foreground">{r.payment_source === "google_play" ? "Google Play" : "Website"}</td>
+              <td className="px-5 py-3 font-semibold">
+                {money(r.amount)}
+                {r.payment_source === "google_play" && Number(r.amount) > 0 && (
+                  <div className="text-[11px] font-normal text-muted-foreground">≈ {money(Math.round(Number(r.amount) * (1 - PLAY_FEE)))} after Google's fee</div>
+                )}
+              </td>
               <td className="px-5 py-3">
                 {r.status === "paid" ? (
                   <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 text-xs font-semibold"><CheckCircle2 className="h-3.5 w-3.5" /> Paid</span>
@@ -203,7 +230,7 @@ function ProfileRevenueTable({ rows, isLoading }: { rows: ProfileRevenueRow[]; i
                   <span className="rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 px-2.5 py-0.5 text-[11px] font-semibold capitalize">{r.status}</span>
                 )}
               </td>
-              <td className="px-5 py-3 text-muted-foreground font-mono text-xs">{r.razorpay_payment_id || "—"}</td>
+              <td className="px-5 py-3 text-muted-foreground font-mono text-xs">{(r.payment_source === "google_play" ? r.play_order_id : r.razorpay_payment_id) || "—"}</td>
               <td className="px-5 py-3 text-muted-foreground">{new Date(r.created_at).toLocaleString("en-IN")}</td>
               <td className="px-5 py-3">
                 {r.status === "paid" && (
