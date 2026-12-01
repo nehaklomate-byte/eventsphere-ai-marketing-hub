@@ -6,10 +6,13 @@
 //    allowed once verification_status = 'approved' (2-step verification).
 //    Individual freelance workers are fully exempt (₹0) and are
 //    activated immediately here with no payment step at all.
-//  - feature_type = 'subscription_monthly' | 'subscription_annual' —
-//    recurring visibility subscription for venue/vendor, only
-//    purchasable once the free 180-day trial has actually started
-//    (i.e. the profile has been activated at least once).
+//  - feature_type = 'subscription_monthly' | 'subscription_6month' |
+//    'subscription_annual' — marketplace visibility subscription for
+//    venue, vendor AND worker, priced per role (platform_settings
+//    subscription_<role>_<plan>). Needs verification approved. The very
+//    first subscription of a profile must be the monthly price and is
+//    recorded as 'subscription_first' (gives 2 months: 1 free + 1 paid).
+//    The public profile link is a separate payment and is not required.
 // All prices are looked up from platform_settings server-side — the
 // client never supplies (or is trusted for) an amount.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
@@ -43,11 +46,8 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "role and entity_id are required" }), { status: 400, headers: corsHeaders });
     }
     const feature = feature_type || "profile_activation";
-    if (!["profile_activation", "subscription_monthly", "subscription_annual"].includes(feature)) {
+    if (!["profile_activation", "subscription_monthly", "subscription_6month", "subscription_annual"].includes(feature)) {
       return new Response(JSON.stringify({ error: "Invalid feature_type" }), { status: 400, headers: corsHeaders });
-    }
-    if (feature !== "profile_activation" && role === "worker") {
-      return new Response(JSON.stringify({ error: "Subscriptions apply to venues and vendors only" }), { status: 400, headers: corsHeaders });
     }
 
     const table = role === "venue" ? "halls" : role === "vendor" ? "vendors" : "workers";
@@ -61,7 +61,7 @@ serve(async (req) => {
 
     const { data: settings } = await supabase
       .from("platform_settings")
-      .select("profile_anchor_fee_venue, profile_anchor_fee_vendor, profile_anchor_fee_agency_worker, subscription_monthly_price, subscription_annual_price, trial_period_days")
+      .select("*")
       .limit(1).maybeSingle();
 
     if (feature === "profile_activation") {
@@ -73,27 +73,61 @@ serve(async (req) => {
         return new Response(JSON.stringify({ error: "Your profile must complete verification before activating a public link." }), { status: 400, headers: corsHeaders });
       }
 
-      // Individual freelance workers are fully exempt — activate immediately, no payment at all.
-      if (role === "worker" && entity.worker_type !== "agency") {
+      const amount = role === "venue" ? Number(settings?.profile_anchor_fee_venue ?? 499)
+        : role === "vendor" ? Number(settings?.profile_anchor_fee_vendor ?? 399)
+        : entity.worker_type === "agency" ? Number(settings?.profile_anchor_fee_agency_worker ?? 299)
+        : Number(settings?.profile_anchor_fee_individual_worker ?? 99);
+
+      // Admin set this fee to 0 (e.g. individual workers free again) — activate immediately, no payment.
+      if (role === "worker" && amount <= 0) {
         const prefix = "worker";
         const slug = `${prefix}-${(entity_id as string).slice(0, 8)}-${Math.random().toString(36).slice(2, 6)}`;
         await supabase.from("workers").update({ public_profile_active: true, public_profile_activated_at: new Date().toISOString(), slug }).eq("id", entity_id);
         return new Response(JSON.stringify({ free: true, slug }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
-      const amount = role === "venue" ? (settings?.profile_anchor_fee_venue ?? 400)
-        : role === "vendor" ? (settings?.profile_anchor_fee_vendor ?? 350)
-        : (settings?.profile_anchor_fee_agency_worker ?? 300); // agency worker
-
       return await createOrder(supabase, userData.user.id, role, entity_id, entity_variant ?? null, feature, amount);
     }
 
-    // ---- Subscription purchase (venue/vendor only) ----
-    if (!entity.public_profile_active) {
-      return new Response(JSON.stringify({ error: "Activate your public profile first." }), { status: 400, headers: corsHeaders });
+    // ---- Subscription purchase (venue / vendor / worker) ----
+    if (entity.verification_status !== "approved") {
+      return new Response(JSON.stringify({ error: "Your profile must complete verification before you can subscribe." }), { status: 400, headers: corsHeaders });
     }
-    const amount = feature === "subscription_monthly" ? (settings?.subscription_monthly_price ?? 499) : (settings?.subscription_annual_price ?? 4999);
-    return await createOrder(supabase, userData.user.id, role, entity_id, entity_variant ?? null, feature, amount);
+    // A Google Play subscription (bought in the Android app) is running for this profile —
+    // it renews and is managed through Google Play, so don't take a second payment here.
+    const { data: playSubs } = await supabase
+      .from("play_subscriptions")
+      .select("state, expiry_time")
+      .eq("role", role).eq("entity_id", entity_id)
+      .in("state", ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_ON_HOLD"])
+      .gt("expiry_time", new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString());
+    if ((playSubs ?? []).length > 0) {
+      return new Response(JSON.stringify({ error: "Your subscription is managed through Google Play in the EventOrbit Nova app. Manage or cancel it in the Google Play Store." }), { status: 400, headers: corsHeaders });
+    }
+
+    const plan = feature === "subscription_6month" ? "6month" : feature === "subscription_annual" ? "annual" : "monthly";
+    const DEFAULTS: Record<string, Record<string, number>> = {
+      venue: { monthly: 400, "6month": 2200, annual: 4500 },
+      vendor: { monthly: 299, "6month": 1600, annual: 3000 },
+      worker: { monthly: 199, "6month": 1000, annual: 2000 },
+    };
+    const priceKey = `subscription_${role}_${plan}`;
+    const subAmount = Number((settings as Record<string, unknown> | null)?.[priceKey] ?? DEFAULTS[role][plan]);
+
+    // First subscription ever for this profile = the starter plan (monthly price, 2 months).
+    const { count: paidSubs } = await supabase
+      .from("public_profile_payments")
+      .select("id", { count: "exact", head: true })
+      .eq("role", role).eq("entity_id", entity_id).eq("status", "paid")
+      .in("feature_type", ["subscription_first", "subscription_monthly", "subscription_6month", "subscription_annual"]);
+    let featureToRecord = feature;
+    if (!paidSubs) {
+      if (plan !== "monthly") {
+        return new Response(JSON.stringify({ error: "Your first subscription is the starter plan (2 months: 1 month free + 1 month paid). After that you can choose any plan." }), { status: 400, headers: corsHeaders });
+      }
+      featureToRecord = "subscription_first";
+    }
+    return await createOrder(supabase, userData.user.id, role, entity_id, entity_variant ?? null, featureToRecord, subAmount);
   } catch (e) {
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), { status: 500, headers: corsHeaders });
   }
