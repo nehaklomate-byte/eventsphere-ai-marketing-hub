@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteLayout } from "@/components/SiteLayout";
-import { PageHeader } from "@/components/PageHeader";
+import { LegalPage } from "@/components/LegalPage";
+import { LEGAL } from "@/lib/legal-config";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -14,112 +14,184 @@ export const Route = createFileRoute("/terms")({
     links: [{ rel: "canonical", href: "/terms" }],
   }),
   component: () => (
-    <SiteLayout>
-      <PageHeader eyebrow="Legal" title="Terms & Conditions" description={`Last updated ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`} />
-      <section className="mx-auto max-w-3xl px-5 md:px-8 py-16 legal-content">
-        <p>
-          These Terms & Conditions ("Terms") govern your access to and use of the EventOrbit Nova platform, currently
-          operated as an early-stage/beta project by its founder(s) ("Company", "we", "us"). Formal company
-          registration (CIN), a registered office address, and a signed legal review are in progress — this section
-          will be updated with those details, replacing the [CIN NUMBER]/[ADDRESS] placeholders below, before public
-          launch. By registering on the Platform, you agree to these Terms.
-        </p>
+    <LegalPage title="Terms & Conditions">
+      <p>
+        These Terms &amp; Conditions ("Terms") apply when you use the EventOrbit Nova website or Android app (the
+        "Platform"). By creating an account and ticking the acceptance box, or by using the Platform, you agree to
+        these Terms, our <Link to="/privacy">Privacy Policy</Link> and our{" "}
+        <Link to="/refund-policy">Refund &amp; Cancellation Policy</Link>. If you do not agree, please do not use the
+        Platform.
+      </p>
 
-        <h2>1. Role of the Platform</h2>
-        <p>
-          EventOrbit Nova is an intermediary marketplace platform that connects Customers, Organizations, Venue
-          Owners, Vendors and Workers. We facilitate discovery, booking, task assignment and payment routing between
-          these parties. We are not the provider of catering, decoration, venue, or any other event service — the
-          actual service is provided directly by the respective Venue Owner, Vendor, or Worker, who is solely
-          responsible for the quality, safety, legality and timely delivery of their service.
-        </p>
+      <h2>1. Who We Are</h2>
+      <p>
+        EventOrbit Nova is currently operated by its founder(s), {LEGAL.founderNames}. It is not yet a registered
+        company, and nothing in these Terms claims otherwise. Contact details are in Section 15.
+      </p>
 
-        <h2>2. Eligibility &amp; Account Registration</h2>
-        <ul>
-          <li>You must be 18 years or older and capable of entering into a binding contract under the Indian Contract Act, 1872 to register.</li>
-          <li>You must provide accurate, current and complete information during registration and verification.</li>
-          <li>Venue Owners, Vendors, Workers and Organizations must complete document-based verification before their profile becomes visible/bookable. The Company reserves the right to approve, reject, suspend, or revoke verified status at its sole discretion, with reasons communicated to the user.</li>
-          <li>You are responsible for maintaining the confidentiality of your account credentials.</li>
-        </ul>
+      <h2>2. We Are Only a Platform</h2>
+      <p>
+        EventOrbit Nova is an online marketplace platform. We provide the tools for customers, venue owners, vendors and
+        workers to find each other, send enquiries and requests, agree prices, chat, make payments and track work.{" "}
+        <strong>
+          We do not own or run any venue, and we do not provide catering, decoration, photography, staffing,
+          entertainment or any other event service.
+        </strong>{" "}
+        Every service is provided by the independent venue owner, vendor or worker you choose, who is responsible for
+        its quality, safety, legality, timing and price. EventOrbit Nova is not their employer, agent or partner, and is
+        not a party to the service agreement between you and the provider, except for the payment-handling and review
+        roles described in these Terms.
+      </p>
+      <p>
+        Because every provider and role is different, cancellation, rescheduling and refund conditions differ from one
+        provider and one role to another. Please read the{" "}
+        <Link to="/refund-policy">Refund &amp; Cancellation Policy</Link> before you book.
+      </p>
 
-        <h2>3. Bookings, Orders &amp; Task Assignments</h2>
-        <ul>
-          <li>A booking/order is confirmed only when accepted by the relevant Venue Owner/Vendor and, where applicable, payment (advance or full) is made through the Platform.</li>
-          <li>Task assignments between Vendors/Venue Owners/Organizations and Workers are agreements between those parties; the Platform provides the tool for assignment and tracking but is not a party to the underlying service contract.</li>
-          <li>Cancellation and rescheduling are governed by our <Link to="/refund-policy">Refund & Cancellation Policy</Link>.</li>
-        </ul>
+      <h2>3. Roles on the Platform</h2>
+      <ul>
+        <li><strong>Customer:</strong> searches, plans events, sends enquiries and booking requests, pays and reviews.</li>
+        <li><strong>Venue Owner:</strong> lists a venue, confirms bookings and prices, and may hire workers or vendors.</li>
+        <li><strong>Vendor:</strong> lists services and packages and accepts or counters requests.</li>
+        <li><strong>Worker:</strong> lists skills and accepts or counters jobs, checks in and completes tasks.</li>
+        <li><strong>Administrator:</strong> an EventOrbit Nova team member who reviews verification, complaints, refunds and payouts.</li>
+      </ul>
+      <p>
+        The "Verified" badge means that we reviewed the documents the provider submitted. It is not a guarantee of
+        quality, availability or outcome.
+      </p>
 
-        <h2>4. Payments</h2>
-        <ul>
-          <li>All payments on the Platform are processed through our authorized payment gateway/aggregator partner(s). The Company does not store your full card/bank credentials.</li>
-          <li>The Company charges a commission/service fee on successful bookings/orders, as disclosed at the time of transaction.</li>
-          <li>Payouts to Venue Owners, Vendors and Workers are made as per the payout schedule disclosed on the Platform, subject to successful completion/verification of the relevant task or booking.</li>
-        </ul>
+      <h2>4. Eligibility and Accounts</h2>
+      <ul>
+        <li>You must be 18 or older and able to enter a binding contract under Indian law.</li>
+        <li>Give accurate, current information and keep it updated.</li>
+        <li>Keep your login details private. You are responsible for activity on your account. Tell us at once if you suspect misuse.</li>
+        <li>Venue owners, vendors and workers must accept the <Link to="/partner-terms">Partner Terms</Link> and have their profile verified. Their profile appears in the marketplace only while it is verified and its marketplace subscription is active. We may approve, reject or withdraw verification.</li>
+      </ul>
 
-        <h2>5. User Conduct</h2>
-        <ul>
-          <li>Do not circumvent the Platform to avoid fees by taking a discovered connection off-platform for the same transaction.</li>
-          <li>Do not upload false, fraudulent, or misleading documents during verification.</li>
-          <li>Do not post content that is unlawful, defamatory, obscene, or infringes any third party's rights.</li>
-          <li>Do not use the Platform for any purpose other than genuine event-related discovery, booking, and execution.</li>
-        </ul>
+      <h2>5. How Bookings and Requests Work</h2>
+      <p>
+        <strong>Venue bookings:</strong> a customer sends a booking request. The venue owner may accept it with an
+        itemised price and an advance amount, ask for a different date, or decline with a reason. The booking is
+        confirmed only when the owner accepts it. The customer then pays the advance and later the balance through the
+        Platform.
+      </p>
+      <p>
+        <strong>Vendor and worker requests:</strong> a customer, venue owner or vendor sends the requirement. The
+        provider sends a price and may accept, propose a different fee (counter offer) or decline with a reason. The
+        assignment is confirmed only when both sides agree on the fee. Payment is made through the Platform after
+        acceptance.
+      </p>
+      <p>
+        <strong>Job posts:</strong> venue owners and vendors may post jobs for workers, and verified workers can apply
+        from their Job board. Applying or hiring does not create employment with EventOrbit Nova.
+      </p>
+      <p>Please check dates, prices, items included and the provider's cancellation terms before you confirm.</p>
 
-        <h2>6. Ratings, Reviews &amp; Content</h2>
-        <p>
-          Users may submit ratings and reviews after a completed booking/task. Reviews must reflect genuine
-          experience. The Company may remove reviews that are fraudulent, abusive, or violate these Terms, and
-          reserves rights over user-generated content solely to the extent needed to operate and promote the
-          Platform.
-        </p>
+      <h2>6. Prices and Payments</h2>
+      <ul>
+        <li>The price, advance and balance for a booking are shown to you before you pay. We do not add hidden charges for customers. If we ever charge a customer fee, it will be shown separately before payment.</li>
+        <li>Payments are processed by Razorpay. We do not see or store your card number, CVV, UPI PIN or OTP.</li>
+        <li>Money paid through the Platform is received by EventOrbit Nova through the payment gateway. We hold the provider's share and transfer it to the provider, after deducting our commission, as set out in the Partner Terms. While a refund request or complaint on a booking is open, we may hold or adjust that payout.</li>
+        <li>Commission is charged to providers, at rates set by EventOrbit Nova for venue, vendor and worker bookings. It is not added to what the customer pays for a booking.</li>
+        <li>Receipts for your payments are available in the app.</li>
+        <li>Do not pay a provider outside the Platform for a booking you made on the Platform. We cannot help with disputes about payments made outside the Platform.</li>
+      </ul>
 
-        <h2>7. Intellectual Property</h2>
-        <p>
-          The EventOrbit Nova name, logo, and platform technology are the property of the Company. Users retain
-          ownership of content they upload (photos, portfolios, descriptions) but grant the Company a license to
-          display this content on the Platform for the purpose of operating the marketplace.
-        </p>
+      <h2>7. Cancellation, Rescheduling and Refunds</h2>
+      <p>
+        These are governed by the <Link to="/refund-policy">Refund &amp; Cancellation Policy</Link>, which explains
+        what each role can do, what happens to your payment and how to ask for a refund. Cancelling a booking in the
+        app does not, by itself, return money; a refund must be requested and approved as described there.
+      </p>
 
-        <h2>8. Limitation of Liability</h2>
-        <p>
-          To the maximum extent permitted by law, the Company's liability is limited to the commission/fee received
-          for the specific transaction in question. The Company is not liable for the acts, omissions, quality of
-          service, or conduct of any Venue Owner, Vendor, Worker, Organization or Customer. Disputes regarding the
-          quality or delivery of the underlying event service are primarily between the transacting parties, with
-          the Company providing a grievance/dispute-resolution mechanism as described in Section 9.
-        </p>
+      <h2>8. Provider Subscriptions and Profile Activation</h2>
+      <p>
+        Venue owners, vendors and workers can buy a marketplace subscription (monthly, 6-month or annual, priced by
+        role) and a public profile activation.{" "}
+        <strong>
+          These are bought on the EventOrbit Nova website ({LEGAL.website}). They are not sold inside the Android app.
+        </strong>{" "}
+        The app only shows your plan, its current status and expiry date, your unique QR code and shareable public
+        profile link, and whether your profile is visible in the marketplace.
+      </p>
+      <p>
+        Your profile is visible to customers in the marketplace only while the subscription is active. The first
+        subscription is a starter plan that gives 2 months for the monthly price. A public profile activation is a
+        separate one-time fee that enables the provider's shareable public booking link and QR code. Prices are set by
+        EventOrbit Nova and shown before you pay at checkout. Payment is made through Razorpay, and once it is completed
+        and verified your status updates automatically in the app. Refunds are described in the Refund &amp;
+        Cancellation Policy.
+      </p>
 
-        <h2>9. Grievance Redressal &amp; Dispute Resolution</h2>
-        <p>
-          Complaints can be raised through the in-app support/dispute center or with our Grievance Officer at
-          [Email]. We aim to acknowledge within 24 hours and resolve within 15 days. Unresolved disputes shall be
-          referred to arbitration under the Arbitration and Conciliation Act, 1996, seated at [City], with the
-          courts at [City] having exclusive jurisdiction, subject to final legal review.
-        </p>
+      <h2>9. Rules of Conduct</h2>
+      <p>
+        You must not: give false or misleading information or documents; impersonate anyone; post unlawful, abusive,
+        defamatory, obscene or infringing content; harass or threaten others; upload malware or interfere with the
+        Platform; scrape or copy data without permission; use the Platform for anything other than genuine event
+        discovery, booking and delivery; submit fake reviews; or take a customer found on the Platform off the Platform
+        to avoid commission for the same booking.
+      </p>
 
-        <h2>10. Termination</h2>
-        <p>
-          The Company may suspend or terminate any account for violation of these Terms, fraudulent activity, or
-          repeated user complaints, with notice and reason wherever practicable.
-        </p>
+      <h2>10. Reviews and Content</h2>
+      <p>
+        Reviews must reflect real experience. We may remove reviews that are fake, abusive or break these Terms. You
+        keep ownership of what you upload, and you give us a limited licence to display it on the Platform so that the
+        marketplace can work. The EventOrbit Nova name, logo and software belong to the operator.
+      </p>
 
-        <h2>11. Governing Law</h2>
-        <p>These Terms are governed by the laws of India.</p>
+      <h2>11. Our Responsibilities</h2>
+      <ul>
+        <li>We keep the Platform available with reasonable care, but we cannot promise it will always be uninterrupted or error-free.</li>
+        <li>We use your data only as described in the Privacy Policy and do not sell it.</li>
+        <li>We review verification submissions, complaints and refund requests fairly, using the records on the Platform.</li>
+        <li>We will not use customer payments for any purpose other than processing the booking, refund, payout and our disclosed commission.</li>
+        <li>We act on reports of misuse, fraud or unsafe behaviour and may suspend accounts while we investigate.</li>
+      </ul>
 
-        <p className="text-sm italic text-muted-foreground">
-          This is a structural draft prepared for planning purposes — the intermediary/facilitator liability
-          language, dispute resolution/arbitration clause, and governing law/jurisdiction clause must be finalized
-          by a lawyer licensed in India before relying on it as your published Terms.
-        </p>
+      <h2>12. Limits of Liability</h2>
+      <p>
+        EventOrbit Nova is not responsible for the quality, safety, legality or delivery of an event service, or for the
+        acts or omissions of providers or customers, because they act independently. To the extent the law allows, our
+        liability for any claim relating to a transaction is limited to the amount we received in connection with it,
+        except where the law does not allow such a limit, including for our own fraud, wilful misconduct or any right
+        you have as a consumer. Nothing in these Terms removes rights that cannot legally be excluded.
+      </p>
 
-        <style>{`
-          .legal-content h2 { font-family: var(--font-display, inherit); font-size: 1.25rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; }
-          .legal-content h2:first-child { margin-top: 0; }
-          .legal-content p { margin-bottom: 1rem; line-height: 1.7; color: var(--foreground); }
-          .legal-content ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-          .legal-content li { margin-bottom: 0.5rem; line-height: 1.7; }
-          .legal-content a { color: var(--brand-violet); text-decoration: underline; }
-        `}</style>
-      </section>
-    </SiteLayout>
+      <h2>13. Suspension and Termination</h2>
+      <p>
+        We may suspend or end an account for breaking these Terms, fraud, repeated complaints or legal reasons, and we
+        will give notice and a reason wherever practicable. You may stop using the Platform and request account
+        deletion at any time (see the <Link to="/privacy">Privacy Policy</Link>). Pending bookings, payments and
+        refunds continue to be handled under these Terms.
+      </p>
+
+      <h2>14. Complaints and Disputes</h2>
+      <p>
+        Raise a complaint from the Support screen in the app or write to our Grievance Officer. We acknowledge
+        complaints within 48 hours and aim to resolve them within one month. These Terms are governed by the laws of
+        India. If a dispute cannot be settled through our grievance process, it may be taken to the courts in{" "}
+        {LEGAL.courtsLocation}, without limiting any consumer rights you have to approach a consumer forum or other
+        authority available to you.
+      </p>
+
+      <h2>15. Changes and Contact</h2>
+      <p>
+        We may update these Terms. The new version will show a new effective date and will be available in the app and
+        on the website. If you keep using the Platform after an update, you accept the updated Terms; where the law
+        requires, we will ask for fresh consent.
+      </p>
+      <p>
+        Platform: EventOrbit Nova
+        <br />
+        Website: {LEGAL.website}
+        <br />
+        Grievance Officer: {LEGAL.grievanceOfficer}
+        <br />
+        Email: {LEGAL.supportEmail}
+        <br />
+        Address: {LEGAL.address}
+      </p>
+    </LegalPage>
   ),
 });
