@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { SiteLayout } from "@/components/SiteLayout";
-import { PageHeader } from "@/components/PageHeader";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { LegalPage } from "@/components/LegalPage";
+import { LEGAL } from "@/lib/legal-config";
 
 export const Route = createFileRoute("/partner-terms")({
   head: () => ({
@@ -13,53 +13,84 @@ export const Route = createFileRoute("/partner-terms")({
     links: [{ rel: "canonical", href: "/partner-terms" }],
   }),
   component: () => (
-    <SiteLayout>
-      <PageHeader eyebrow="Legal" title="Partner Terms" description={`Last updated ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`} />
-      <section className="mx-auto max-w-3xl px-5 md:px-8 py-16 legal-content">
-        <p>
-          By submitting your profile for verification as a Vendor, Worker, or Venue Owner on EventOrbit Nova, you agree
-          to the following key terms, in addition to our general <a href="/terms">Terms &amp; Conditions</a>:
-        </p>
+    <LegalPage title="Partner Terms (Venue Owners, Vendors & Workers)">
+      <p>
+        These Partner Terms apply when you submit your profile for verification as a Venue Owner, Vendor or Worker on
+        EventOrbit Nova. You must accept them in the app before submitting, and they apply together with the general{" "}
+        <Link to="/terms">Terms &amp; Conditions</Link>, <Link to="/privacy">Privacy Policy</Link> and{" "}
+        <Link to="/refund-policy">Refund &amp; Cancellation Policy</Link>.
+      </p>
 
-        <h2>1. Independent Contractor Status</h2>
-        <p>You are an independent service provider. You are not an employee, agent, or legal representative of EventOrbit Nova (operating as an early-stage/beta project ahead of formal company registration).</p>
+      <h2>1. Independent Provider</h2>
+      <p>
+        You are an independent service provider. You are not an employee, agent or partner of EventOrbit Nova, which is
+        only a platform. You are solely responsible for your service, its quality, safety, pricing, taxes, permits and
+        legal compliance.
+      </p>
 
-        <h2>2. Commission Structure</h2>
-        <p>EventOrbit Nova charges a commission/service fee on successful bookings, as disclosed to you at the time of each transaction. The exact percentage may vary by category and is shown before you accept a booking.</p>
+      <h2>2. Accurate Profile and Verification</h2>
+      <p>
+        Give true and complete information and documents, and keep them current. We may reject, suspend or withdraw
+        verified status if information is false, outdated or incomplete. Verification means we reviewed your documents;
+        it is not an endorsement of your service.
+      </p>
 
-        <h2>3. Payout Schedule</h2>
-        <p>Payouts are released to your registered UPI/bank details within the timeframe disclosed in your dashboard, after the relevant task or booking is confirmed complete.</p>
+      <h2>3. Clear Terms for Customers</h2>
+      <p>
+        Before a customer pays, you must make your price, what is included, advance amount and your cancellation,
+        rescheduling and refund terms clear on your listing, in your price confirmation or in chat. Terms you did not
+        disclose cannot be used against a customer.
+      </p>
 
-        <h2>4. Verification &amp; Continued Compliance</h2>
-        <p>You agree to keep your documents, licenses, and business details current, and to promptly update the Platform on any material change (e.g., license renewal, change in ownership). Your Verified status may be reviewed or revoked if this information becomes outdated or inaccurate.</p>
+      <h2>4. Honouring Bookings</h2>
+      <p>
+        When you accept a booking or job, you agree to deliver it as agreed. If you must cancel, tell the customer or
+        hirer immediately through chat and Support and give a reason. If a customer has paid and you cancel, do not turn
+        up or do not deliver, the customer is entitled to a full refund as set out in the Refund &amp; Cancellation
+        Policy, and the cost may be recovered from you.
+      </p>
 
-        <h2>5. Service Standards</h2>
-        <p>You agree to maintain reasonable standards of timeliness and professionalism, and not to subcontract a verified task to any unverified individual without disclosure.</p>
+      <h2>5. Commission, Payouts and Fees</h2>
+      <p>
+        EventOrbit Nova charges a commission on completed bookings and tasks. The rate is set by EventOrbit Nova, and the
+        commission amount is shown on your receipts. After a customer pays, EventOrbit Nova holds your share and
+        transfers it, less commission, to your registered UPI or bank details, and shows the payout reference in your
+        Earnings screen. Payouts may be held or adjusted while a complaint, dispute or refund on that booking is being
+        reviewed. Commission rates are set separately for venue, vendor and worker bookings. You can buy a marketplace
+        subscription (which keeps your profile visible to customers while it runs) and a public profile activation.
+        These are bought on the EventOrbit Nova website ({LEGAL.website}) and are not sold inside the Android app; the
+        app shows your status and expiry date. Prices are shown before you pay, and refunds are described in the Refund
+        &amp; Cancellation Policy.
+      </p>
 
-        <h2>6. Off-Platform Circumvention</h2>
-        <p>You agree not to direct a customer you connected with through EventOrbit Nova to transact outside the Platform for the same event in order to avoid the commission. Doing so may result in suspension of your account.</p>
+      <h2>6. No Circumvention</h2>
+      <p>
+        Do not ask a customer you met on the Platform to pay you outside the Platform for the same booking in order to
+        avoid commission.
+      </p>
 
-        <h2>7. Data Use</h2>
-        <p>You consent to EventOrbit Nova displaying your public profile, ratings, reviews, and portfolio material on the Platform for the purpose of operating the marketplace, as described in our <a href="/privacy">Privacy Policy</a>.</p>
+      <h2>7. Service Standards and Conduct</h2>
+      <p>Be punctual, professional and honest. Follow the conduct rules in the Terms &amp; Conditions.</p>
 
-        <h2>8. Termination</h2>
-        <p>Your partner status may be suspended or terminated for verification lapse, repeated poor ratings, fraud, or violation of these terms, with an appeals process available through platform support.</p>
+      <h2>8. Use of Your Data</h2>
+      <p>
+        You allow us to show your public profile, photos, ratings, reviews and portfolio on the Platform so the
+        marketplace can work, as described in the Privacy Policy.
+      </p>
 
-        <h2>9. Indemnity</h2>
-        <p>You agree to indemnify EventOrbit Nova (operating as an early-stage/beta project ahead of formal company registration) against claims arising from your own service delivery (e.g., issues with food safety, décor installation, or work performed).</p>
+      <h2>9. Suspension and Termination</h2>
+      <p>
+        We may suspend or end your partner status for verification lapses, fraud, repeated complaints, repeated
+        cancellations or breach of these Terms, with notice and a reason wherever practicable. You can ask Support to
+        review a decision.
+      </p>
 
-        <p className="text-sm italic text-muted-foreground">
-          This is a structural draft. A full, digitally-signed Partner Agreement covering these clauses in complete
-          legal detail is planned separately and will supersede this page once available.
-        </p>
-
-        <style>{`
-          .legal-content h2 { font-size: 1.15rem; font-weight: 600; margin-top: 1.75rem; margin-bottom: 0.5rem; }
-          .legal-content h2:first-of-type { margin-top: 1.5rem; }
-          .legal-content p { margin-bottom: 1rem; line-height: 1.7; color: var(--foreground); }
-          .legal-content a { color: var(--brand-violet); text-decoration: underline; }
-        `}</style>
-      </section>
-    </SiteLayout>
+      <h2>10. Your Responsibility for Claims</h2>
+      <p>
+        You are responsible for claims that arise from your own service, for example food safety, decoration or
+        installation work, or work you perform. You agree to cover EventOrbit Nova for losses it suffers because of your
+        own wrongdoing or failure to deliver.
+      </p>
+    </LegalPage>
   ),
 });
