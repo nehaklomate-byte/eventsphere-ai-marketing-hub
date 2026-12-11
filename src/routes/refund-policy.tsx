@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteLayout } from "@/components/SiteLayout";
-import { PageHeader } from "@/components/PageHeader";
+import { LegalPage } from "@/components/LegalPage";
+import { LEGAL } from "@/lib/legal-config";
 
 export const Route = createFileRoute("/refund-policy")({
   head: () => ({
@@ -14,87 +14,155 @@ export const Route = createFileRoute("/refund-policy")({
     links: [{ rel: "canonical", href: "/refund-policy" }],
   }),
   component: () => (
-    <SiteLayout>
-      <PageHeader eyebrow="Legal" title="Refund & Cancellation Policy" description={`Last updated ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}.`} />
-      <section className="mx-auto max-w-3xl px-5 md:px-8 py-16">
-        <div className="legal-content">
-          <p>
-            This policy explains what happens to your payment when a booking or task on EventOrbit Nova is cancelled,
-            rescheduled, or not completed as agreed. It applies alongside our <Link to="/terms">Terms & Conditions</Link>.
-          </p>
-        </div>
+    <LegalPage title="Refund & Cancellation Policy">
+      <p>
+        EventOrbit Nova is only a platform. The venue, vendor or worker you book is an independent provider who delivers
+        the service, so cancellation and refund conditions differ by provider and by role. This policy explains who can
+        cancel what, how your payment is protected and how to ask for a refund. It applies together with our{" "}
+        <Link to="/terms">Terms &amp; Conditions</Link>.
+      </p>
 
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full text-sm">
-            <thead className="bg-accent/40 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <tr>
-                <th className="px-5 py-3">Scenario</th>
-                <th className="px-5 py-3">Refund to customer</th>
-                <th className="px-5 py-3">Notes</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              <tr>
-                <td className="px-5 py-4 font-medium">Customer cancels 15+ days before event</td>
-                <td className="px-5 py-4">90–100% of advance</td>
-                <td className="px-5 py-4 text-muted-foreground">Platform fee may be non-refundable. Encourages early, honest planning.</td>
-              </tr>
-              <tr>
-                <td className="px-5 py-4 font-medium">Customer cancels 7–14 days before event</td>
-                <td className="px-5 py-4">50% of advance</td>
-                <td className="px-5 py-4 text-muted-foreground">—</td>
-              </tr>
-              <tr>
-                <td className="px-5 py-4 font-medium">Customer cancels &lt;7 days before event</td>
-                <td className="px-5 py-4">0–25% of advance</td>
-                <td className="px-5 py-4 text-muted-foreground">The venue/vendor has likely already blocked the date/resources.</td>
-              </tr>
-              <tr>
-                <td className="px-5 py-4 font-medium">Venue Owner / Vendor cancels after confirmation</td>
-                <td className="px-5 py-4">100% refund</td>
-                <td className="px-5 py-4 text-muted-foreground">Platform may offer a rebooking credit. Repeated cancellations trigger a review of verified status.</td>
-              </tr>
-              <tr>
-                <td className="px-5 py-4 font-medium">Task not completed / completed unsatisfactorily by Worker</td>
-                <td className="px-5 py-4">Partial or full refund of that task's payment</td>
-                <td className="px-5 py-4 text-muted-foreground">After dispute review — photos and chat logs are considered by Admin.</td>
-              </tr>
-              <tr>
-                <td className="px-5 py-4 font-medium">Force majeure (natural disaster, government restriction, etc.)</td>
-                <td className="px-5 py-4">Full refund or reschedule credit</td>
-                <td className="px-5 py-4 text-muted-foreground">No cancellation penalty on either side.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <h2>1. Our Role</h2>
+      <p>
+        EventOrbit Nova provides the booking, messaging, payment and review tools. We do not provide the event service.
+        Customers pay through the Platform using Razorpay, and EventOrbit Nova reviews refund requests. We hold the
+        provider's share and transfer it to the provider after deducting commission; while a refund request or complaint
+        on a booking is open, we may hold or adjust that payout.
+      </p>
 
-        <div className="legal-content mt-8">
-          <h2>How refunds are processed</h2>
-          <p>
-            Approved refunds are issued to the original payment method through our payment gateway partner. Processing
-            typically takes 5–7 business days depending on your bank, after Admin approves the refund.
-          </p>
-          <h2>Disputed tasks and bookings</h2>
-          <p>
-            If you believe a task or booking wasn't delivered as agreed, raise a dispute from the booking/task detail
-            page within 48 hours of the scheduled completion time. Our Admin team reviews evidence (photos, check-in/
-            check-out records, chat logs) from both sides before deciding on a refund.
-          </p>
-          <p className="text-sm italic text-muted-foreground">
-            This is a structural draft prepared for planning purposes — exact refund percentages and windows must be
-            finalized against our real vendor/venue contracts and reviewed by a lawyer before publication.
-          </p>
-        </div>
+      <h2>2. Cancellation Terms Differ by Provider</h2>
+      <p>
+        Each provider may set its own cancellation, rescheduling, advance, no-show and refund terms, which should be
+        shown on the listing, in the price confirmation or in the booking chat. Read them before you pay. The terms that
+        applied when you booked are kept with your booking record. We do not set one fixed refund percentage for all
+        venues, vendors and workers.
+      </p>
 
-        <style>{`
-          .legal-content h2 { font-family: var(--font-display, inherit); font-size: 1.25rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; }
-          .legal-content h2:first-child { margin-top: 0; }
-          .legal-content p { margin-bottom: 1rem; line-height: 1.7; color: var(--foreground); }
-          .legal-content ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
-          .legal-content li { margin-bottom: 0.5rem; line-height: 1.7; }
-          .legal-content a { color: var(--brand-violet); text-decoration: underline; }
-        `}</style>
-      </section>
-    </SiteLayout>
+      <h2>3. What Each Role Can Do</h2>
+      <h3>Customer (booking a venue, vendor or worker)</h3>
+      <ul>
+        <li>You can send a booking request and withdraw it before the provider acts on it.</li>
+        <li>After a booking is confirmed, you can cancel it or ask to reschedule it from the booking screen, and you should also tell the provider in the booking chat. Cancelling is final and cannot be undone.</li>
+        <li>For a venue, a reschedule is a request that the venue owner approves or declines. For a vendor or worker, the new date is recorded on the booking; please confirm it with the provider in chat.</li>
+        <li>If you have already paid, cancelling does not by itself return your money. Use "Request refund" as described in Section 6.</li>
+      </ul>
+
+      <h3>Venue Owner</h3>
+      <ul>
+        <li>You can accept a request with an itemised price and advance, ask for a different date, or decline with a reason that the customer will see.</li>
+        <li>If you cancel or decline a booking that the customer has already paid for, the customer is entitled to a full refund of the amount paid for that booking (Section 5).</li>
+        <li>You must state your cancellation terms clearly before the customer pays.</li>
+      </ul>
+
+      <h3>Vendor</h3>
+      <ul>
+        <li>You can accept a request, propose a different fee (counter offer) or decline with a reason.</li>
+        <li>Once you accept, the customer or hirer can rely on that acceptance. If you can no longer deliver, tell them at once through chat and Support. If the customer has paid, they are entitled to a full refund (Section 5).</li>
+      </ul>
+
+      <h3>Worker</h3>
+      <ul>
+        <li>You can accept a job, propose a different fee or decline with a reason, and you can pause and resume a job that is in progress.</li>
+        <li>If you cannot attend an accepted job, inform the person who assigned it as early as possible. If they have paid and the work is not done, they are entitled to a refund as in Section 5.</li>
+      </ul>
+
+      <h3>Anyone who hires a vendor or worker (customer, venue owner or vendor)</h3>
+      <ul>
+        <li>A hiring request can be cancelled by the requester while it is still pending or has a counter offer waiting. After the provider accepts, cancellation follows the provider's terms and this policy.</li>
+        <li>The provider sends a price. You can accept or decline a counter offer, and the assignment is confirmed at the agreed fee only after you accept.</li>
+      </ul>
+
+      <h2>4. When You Are Entitled to a Refund</h2>
+      <ul>
+        <li><strong>Provider cancels, declines after payment, or does not turn up or deliver:</strong> full refund of the amount you paid for that service, or an alternative arrangement that you accept.</li>
+        <li><strong>Platform or payment error</strong> (failed payment where money was debited, duplicate payment, wrong amount charged): full refund of the extra or wrongly charged amount.</li>
+        <li><strong>Customer cancels:</strong> the refund follows the provider's cancellation terms that were disclosed before you paid. If the provider had not disclosed any terms, we will decide a fair amount after hearing both sides, taking into account the notice you gave and the work or costs already incurred by the provider.</li>
+        <li><strong>Service delivered but not as agreed:</strong> a partial or full refund depending on what was not delivered, after we review the evidence.</li>
+        <li><strong>Events beyond anyone's control</strong> (for example natural disaster or government restriction): we will work with both sides to arrange a reschedule or a fair refund, and no one should be penalised for the event itself.</li>
+      </ul>
+
+      <h2>5. Provider Cancellation: Your Money Is Protected</h2>
+      <p>
+        Once an approved refund is due to you, we pay it to you through Razorpay to your original payment method. If the
+        provider has to bear the cost, we recover it from the provider under the{" "}
+        <Link to="/partner-terms">Partner Terms</Link>; that recovery does not delay your refund. Repeated
+        cancellations or no-shows by a provider can lead to a review of its verified status and may lead to suspension.
+      </p>
+
+      <h2>6. How to Request a Refund</h2>
+      <p>
+        Open the booking and tap "Request refund" (available once a payment has been made), or contact Support. Include
+        the booking or reference ID, payment ID, provider name, event date, the reason and any evidence. Never send full
+        card numbers, CVV, UPI PIN, passwords or OTPs. Please raise service problems as early as possible, ideally within
+        48 hours of the scheduled completion time, so that evidence is fresh.
+      </p>
+
+      <h2>7. How We Review and Pay Refunds</h2>
+      <p>
+        A new request shows the status "requested". This is not an approval and does not mean that money has been
+        returned. Our team reviews your booking record, the provider's disclosed terms, messages, check-in and check-out
+        records, photos and payment status, and may ask both sides for clarification. We aim to give you a decision
+        within 7 working days of receiving complete information.
+      </p>
+      <p>
+        You will be notified when the request is approved or rejected, with a reason if it is rejected. An approved
+        refund is sent through Razorpay and is marked "processed" with a reference. Any time shown is only an estimate,
+        as the actual credit depends on Razorpay, your bank, card issuer or UPI app. Please keep your booking ID,
+        payment ID and refund reference.
+      </p>
+
+      <h2>8. Subscriptions and Profile Activation (Providers)</h2>
+      <p>
+        Marketplace subscriptions and public profile activation are digital visibility services for venue owners,
+        vendors and workers. They are bought on the EventOrbit Nova website ({LEGAL.website}) through Razorpay checkout
+        and are not sold inside the Android app. They begin when activated and are not refundable once activated, except
+        for duplicate or failed payments, a service we fail to provide, or where the law requires otherwise. The price
+        and period are shown before you pay. For a problem with such a payment, contact Support with your payment
+        reference; the booking "Request refund" option applies to bookings only.
+      </p>
+
+      <h2>9. Platform Fees and Commission</h2>
+      <p>
+        Commission is charged to providers under the Partner Terms and is not added to what customers pay for a booking.
+        If a separate customer fee is ever introduced, it will be shown before you pay, with its own refund conditions.
+      </p>
+
+      <h2>10. Disputes and Evidence</h2>
+      <p>
+        Customers and providers should first try to settle issues directly and in writing. You can also raise a
+        complaint from the Support screen. We review platform records such as booking details, messages, timestamps,
+        photos and payment status. Please give accurate information and do not submit altered or misleading evidence. We
+        may restrict accounts or keep records to investigate fraud, abuse or legal claims. Our review does not replace
+        any remedy available to you under law.
+      </p>
+
+      <h2>11. Failed, Duplicate Payments and Chargebacks</h2>
+      <p>
+        If a payment failed but money was debited, or you were charged twice, check the payment status and receipt in
+        the app and contact Support with the transaction reference. Do not pay again until the status is clear, unless
+        Support or the provider confirms it is needed. You may also contact your bank or card issuer. A chargeback does
+        not by itself decide whether the service was cancelled or a refund is due.
+      </p>
+
+      <h2>12. Your Statutory Rights</h2>
+      <p>
+        Nothing in this policy limits rights that cannot legally be excluded, including rights under Indian consumer,
+        e-commerce, payment and data-protection laws. If any part conflicts with mandatory law, the law prevails.
+      </p>
+
+      <h2>13. Contact</h2>
+      <p>
+        Platform: EventOrbit Nova
+        <br />
+        Website: {LEGAL.website}
+        <br />
+        Support / grievance email: {LEGAL.supportEmail}
+        <br />
+        Address: {LEGAL.address}
+        <br />
+        Grievance Officer: {LEGAL.grievanceOfficer}
+      </p>
+      <p>We acknowledge complaints within 48 hours and aim to resolve them within one month.</p>
+    </LegalPage>
   ),
 });
