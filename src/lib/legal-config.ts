@@ -3,7 +3,7 @@
 // Anything left as "[Insert ...]" will show up on the live pages exactly as written.
 export const LEGAL = {
   website: "https://www.eventorbitnova.com",
-  effectiveDate: "[Insert publication date]",
+  effectiveDate: "20 December 2026",
   founderNames: "Ms. Neha Kailas Lomate",
   grievanceOfficer: "Ms. Neha Kailas Lomate, Founder and Grievance Officer",
   privacyEmail: "hello@eventorbitnova.com",
