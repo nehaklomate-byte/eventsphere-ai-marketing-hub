@@ -91,7 +91,7 @@ export const Route = createFileRoute("/terms")({
       <h2>6. Prices and Payments</h2>
       <ul>
         <li>The price, advance and balance for a booking are shown to you before you pay. We do not add hidden charges for customers. If we ever charge a customer fee, it will be shown separately before payment.</li>
-        <li>Payments are processed by Razorpay. We do not see or store your card number, CVV, UPI PIN or OTP.</li>
+        <li>Booking payments are processed by Razorpay. We do not see or store your card number, CVV, UPI PIN or OTP.</li>
         <li>Money paid through the Platform is received by EventOrbit Nova through the payment gateway. We hold the provider's share and transfer it to the provider, after deducting our commission, as set out in the Partner Terms. While a refund request or complaint on a booking is open, we may hold or adjust that payout.</li>
         <li>Commission is charged to providers, at rates set by EventOrbit Nova for venue, vendor and worker bookings. It is not added to what the customer pays for a booking.</li>
         <li>Receipts for your payments are available in the app.</li>
@@ -108,20 +108,30 @@ export const Route = createFileRoute("/terms")({
       <h2>8. Provider Subscriptions and Profile Activation</h2>
       <p>
         Venue owners, vendors and workers can buy a marketplace subscription (monthly, 6-month or annual, priced by
-        role) and a public profile activation.{" "}
-        <strong>
-          These are bought on the EventOrbit Nova website ({LEGAL.website}). They are not sold inside the Android app.
-        </strong>{" "}
-        The app only shows your plan, its current status and expiry date, your unique QR code and shareable public
-        profile link, and whether your profile is visible in the marketplace.
+        role) and a public profile activation. They can be bought in either of two ways:
       </p>
+      <ul>
+        <li>
+          <strong>On the EventOrbit Nova website</strong> ({LEGAL.website}), paid through Razorpay. A website
+          subscription is paid once for the period you choose and does not renew automatically. The first website
+          subscription is a starter plan that gives 2 months for the monthly price.
+        </li>
+        <li>
+          <strong>In the Android app</strong>, paid through Google Play billing. An app subscription renews
+          automatically at the end of each period at the price shown, until you cancel it. You can cancel at any time in
+          Google Play (Google Play Store &gt; Profile &gt; Payments &amp; subscriptions &gt; Subscriptions); after
+          cancelling, your plan stays active until the end of the period you have already paid for. New providers may
+          get a free first month on their first app subscription, as shown in the app before you subscribe; if you do
+          not cancel before the free month ends, the paid plan starts automatically.
+        </li>
+      </ul>
       <p>
-        Your profile is visible to customers in the marketplace only while the subscription is active. The first
-        subscription is a starter plan that gives 2 months for the monthly price. A public profile activation is a
-        separate one-time fee that enables the provider's shareable public booking link and QR code. Prices are set by
-        EventOrbit Nova and shown before you pay at checkout. Payment is made through Razorpay, and once it is completed
-        and verified your status updates automatically in the app. Refunds are described in the Refund &amp;
-        Cancellation Policy.
+        Your profile is visible to customers in the marketplace only while the subscription is active. A public profile
+        activation is a separate one-time fee that enables the provider's shareable public booking link and QR code.
+        Prices are set by EventOrbit Nova and shown before you pay. Once a payment is completed and verified, your status
+        updates automatically on both the website and the app, because both use the same account. The app shows your
+        plan, its current status and expiry date, your unique QR code and shareable public profile link, and whether
+        your profile is visible in the marketplace. Refunds are described in the Refund &amp; Cancellation Policy.
       </p>
 
       <h2>9. Rules of Conduct</h2>

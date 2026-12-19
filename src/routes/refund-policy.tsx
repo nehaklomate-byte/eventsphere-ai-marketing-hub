@@ -114,12 +114,30 @@ export const Route = createFileRoute("/refund-policy")({
       <h2>8. Subscriptions and Profile Activation (Providers)</h2>
       <p>
         Marketplace subscriptions and public profile activation are digital visibility services for venue owners,
-        vendors and workers. They are bought on the EventOrbit Nova website ({LEGAL.website}) through Razorpay checkout
-        and are not sold inside the Android app. They begin when activated and are not refundable once activated, except
-        for duplicate or failed payments, a service we fail to provide, or where the law requires otherwise. The price
-        and period are shown before you pay. For a problem with such a payment, contact Support with your payment
-        reference; the booking "Request refund" option applies to bookings only.
+        vendors and workers. They can be bought on the EventOrbit Nova website ({LEGAL.website}) through Razorpay
+        checkout, or inside the Android app through Google Play billing. They begin when activated and are not
+        refundable once activated, except for duplicate or failed payments, a service we fail to provide, or where the
+        law requires otherwise. The price and period are shown before you pay.
       </p>
+      <ul>
+        <li>
+          <strong>Bought on the website:</strong> for a problem with such a payment, contact Support with your payment
+          reference; approved refunds are paid through Razorpay.
+        </li>
+        <li>
+          <strong>Bought in the Android app:</strong> payment is handled by Google Play, so refunds also follow Google
+          Play's refund policy. You can request a refund from Google Play (play.google.com &gt; Order history &gt;
+          Request a refund) or contact Support with your Google Play order ID (it starts with "GPA."). If Google refunds
+          the purchase, the plan or activation linked to it ends.
+        </li>
+        <li>
+          <strong>Cancelling an app subscription:</strong> cancel it in Google Play (Google Play Store &gt; Profile &gt;
+          Payments &amp; subscriptions &gt; Subscriptions). Cancelling stops future renewals; it does not refund the
+          current period, and your plan stays active until that period ends. Uninstalling the app or deleting your
+          account does not cancel a Google Play subscription.
+        </li>
+      </ul>
+      <p>The booking "Request refund" option applies to bookings only.</p>
 
       <h2>9. Platform Fees and Commission</h2>
       <p>

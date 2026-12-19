@@ -58,9 +58,10 @@ export const Route = createFileRoute("/partner-terms")({
         Earnings screen. Payouts may be held or adjusted while a complaint, dispute or refund on that booking is being
         reviewed. Commission rates are set separately for venue, vendor and worker bookings. You can buy a marketplace
         subscription (which keeps your profile visible to customers while it runs) and a public profile activation.
-        These are bought on the EventOrbit Nova website ({LEGAL.website}) and are not sold inside the Android app; the
-        app shows your status and expiry date. Prices are shown before you pay, and refunds are described in the Refund
-        &amp; Cancellation Policy.
+        These can be bought on the EventOrbit Nova website ({LEGAL.website}) through Razorpay, or in the Android app
+        through Google Play billing. Subscriptions bought in the app renew automatically until you cancel them in Google
+        Play. Your status and expiry date are shown on both the website and the app. Prices are shown before you pay,
+        and refunds are described in the Refund &amp; Cancellation Policy.
       </p>
 
       <h2>6. No Circumvention</h2>

@@ -76,9 +76,12 @@ export const Route = createFileRoute("/privacy")({
       </p>
       <p>
         <strong>Payment data:</strong> amount, currency, order and payment identifiers, payment status, receipts, refund
-        requests and refund references, including records of subscription and profile-activation payments made on the
-        EventOrbit Nova website ({LEGAL.website}). Payments are made through Razorpay. Card numbers, CVV, UPI PIN and
-        OTPs are entered only in Razorpay's secure checkout and are not stored by the app.
+        requests and refund references, including records of subscription and profile-activation payments. Payments on
+        the EventOrbit Nova website ({LEGAL.website}) and booking payments in the app are made through Razorpay. Card
+        numbers, CVV, UPI PIN and OTPs are entered only in Razorpay's secure checkout and are not stored by the app.
+        Subscriptions and profile activation bought inside the Android app are paid through Google Play billing; Google
+        handles the payment, and we receive only the order ID, product, plan, purchase status, renewal and expiry dates
+        and a purchase token so that we can activate your plan. We do not receive your card or UPI details from Google.
       </p>
       <p>
         <strong>Location data:</strong> with your permission, the app can use approximate or precise location (a) to
@@ -128,7 +131,7 @@ export const Route = createFileRoute("/privacy")({
         <li><strong>Other users in your booking:</strong> the venue, vendor, worker or customer connected to a specific enquiry, booking, job or assignment can see the details needed for it. A venue owner who arranges vendors or workers for your booking may forward your event brief (the service you asked for, your notes and reference files) to them.</li>
         <li><strong>Public profiles:</strong> information you place in a public profile or listing, including ratings and reviews, is visible to other users and visitors.</li>
         <li><strong>Administrators:</strong> authorised EventOrbit Nova administrators can access account, listing, verification, booking, payment, support and safety information to run the Platform. They handle complaints, disputes, refunds, payouts and safety reports, and may review the related messages and records for that purpose.</li>
-        <li><strong>Service providers:</strong> Supabase (authentication, database, file storage and backend functions), Google (Google sign-in and Firebase Cloud Messaging), Razorpay (payments; its checkout is built into the app and may collect device and transaction information under its own privacy policy), and an image service that generates the QR code for a provider's public profile link (it receives only that public link). They process data under their own terms and privacy policies.</li>
+        <li><strong>Service providers:</strong> Supabase (authentication, database, file storage and backend functions), Google (Google sign-in, Firebase Cloud Messaging and Google Play billing for in-app subscriptions and profile activation), Razorpay (payments; its checkout is built into the app and may collect device and transaction information under its own privacy policy), and an image service that generates the QR code for a provider's public profile link (it receives only that public link). They process data under their own terms and privacy policies.</li>
         <li><strong>Legal and safety:</strong> where required by law, court order or a lawful request from a regulator or government authority, or where necessary to protect users or the public.</li>
       </ul>
 
@@ -180,8 +183,8 @@ export const Route = createFileRoute("/privacy")({
 
       <h2>12. Third-Party Services and Links</h2>
       <p>
-        The Platform may open third-party services such as Google sign-in, Razorpay checkout, maps, email, phone or
-        browser apps. Their own privacy notices apply, and we are not responsible for their practices.
+        The Platform may open third-party services such as Google sign-in, Google Play billing, Razorpay checkout, maps,
+        email, phone or browser apps. Their own privacy notices apply, and we are not responsible for their practices.
       </p>
 
       <h2>13. Contact and Grievance Officer</h2>

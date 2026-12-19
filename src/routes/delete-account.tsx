@@ -45,6 +45,10 @@ export const Route = createFileRoute("/delete-account")({
         <li>We delete or anonymise your personal data, including verification documents, once they are no longer needed.</li>
         <li>Some information may be kept where the law requires it, or where it is needed for pending payments, disputes, refunds or fraud prevention.</li>
         <li>Uninstalling the app does not delete your account or data. You must submit a deletion request.</li>
+        <li>
+          Deleting your account does not cancel a subscription bought through Google Play. Cancel it first in Google
+          Play Store &gt; Profile &gt; Payments &amp; subscriptions &gt; Subscriptions.
+        </li>
       </ul>
       <p>
         For full details, see our <Link to="/privacy">Privacy Policy</Link> (Section 8, Data Retention and Account
